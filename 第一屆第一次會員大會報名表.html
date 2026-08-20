@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI賦能創業協會 - LINE邀請與電子委託書系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .line-bg {
+            background-color: #8c9dad;
+        }
+        .line-green {
+            background-color: #06C755;
+        }
+        .line-green-hover:hover {
+            background-color: #05b34c;
+        }
+        .line-bubble-left {
+            position: relative;
+        }
+        .line-bubble-left::before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: -8px;
+            width: 0;
+            height: 0;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-right: 10px solid #ffffff;
+        }
+        .line-bubble-right::before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            right: -8px;
+            width: 0;
+            height: 0;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 10px solid #85e249;
+        }
+        canvas {
+            touch-action: none;
+        }
+        /* Custom scrollbar for chat */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white shadow-md z-30 flex-none">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white font-bold text-xl shadow-inner">
+                    AI
+                </div>
+                <div>
+                    <h1 class="font-bold text-base md:text-lg leading-tight">AI賦能創業協會 (AEEA)</h1>
+                    <p class="text-xs text-slate-400">成立大會系統原型 & 電子委託書連動服務</p>
+                </div>
+            </div>
+            
+            <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button id="btn-view-user" onclick="switchView('user')" class="px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 bg-emerald-500 text-white shadow">
+                    <i class="fa-brands fa-line text-lg"></i>
+                    <span>LINE 會員視角</span>
+                </button>
+                <button id="btn-view-admin" onclick="switchView('admin')" class="px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-chart-pie text-sm"></i>
+                    <span>秘書處管理後台</span>
+                    <span id="badge-count" class="bg-emerald-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">1</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 relative overflow-hidden flex justify-center items-center p-0 md:p-4">
+        
+        <!-- ================= VIEW 1: LINE CHAT SIMULATION ================= -->
+        <div id="view-user" class="w-full max-w-md h-full md:h-[92vh] md:rounded-3xl shadow-2xl flex flex-col line-bg overflow-hidden border border-slate-300 relative">
+            
+            <!-- LINE Chat Header -->
+            <div class="bg-[#273238] text-white px-4 py-3 flex justify-between items-center flex-none shadow-sm z-10">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-chevron-left text-lg text-slate-300 cursor-pointer"></i>
+                    <div class="relative">
+                        <div class="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-sm border border-emerald-400">
+                            AEEA
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-slate-800 rounded-full"></span>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">AI賦能創業協會 (AEEA) 籌備處</h2>
+                        <p class="text-[10px] text-slate-400">官方公告群組 • 30 位成員</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 text-slate-300 text-lg">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+
+            <!-- LINE Chat Area -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4">
+                
+                <!-- Time Badge -->
+                <div class="flex justify-center">
+                    <span class="bg-black/20 text-white text-[11px] px-3 py-1 rounded-full font-light">115年09月18日 10:00</span>
+                </div>
+
+                <!-- Bot Announcement Bubble -->
+                <div class="flex items-start space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 flex-none flex items-center justify-center text-white text-xs font-bold shadow">
+                        籌
+                    </div>
+                    <div class="max-w-[85%] space-y-2">
+                        <span class="text-[11px] text-slate-700 font-medium">籌備會主任委員 陳星光</span>
+                        
+                        <!-- Flex Message Card -->
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-slate-100 line-bubble-left">
+                            
+                            <!-- Card Header Banner -->
+                            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-4 relative">
+                                <span class="bg-emerald-500 text-slate-950 font-bold text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wider inline-block mb-1">開會與聯誼通知</span>
+                                <h3 class="font-bold text-base text-emerald-400 leading-snug">AI賦能創業協會 (AEEA)</h3>
+                                <p class="text-xs text-slate-300">成立大會（第1屆第1次會員大會）暨第1屆第1次理監事聯席會</p>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="p-4 space-y-3 text-xs text-slate-700">
+                                <p class="text-slate-600 leading-relaxed border-b pb-2">
+                                    各位會員先進大家好！感謝一路相挺，協會即將邁入成立立案的重要里程碑，誠摯邀請您共襄盛舉！
+                                </p>
+
+                                <div class="space-y-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fa-regular fa-calendar-check text-emerald-600 mt-0.5"></i>
+                                        <div>
+                                            <span class="font-bold text-slate-900">日期：</span>115 年 09 月 26 日（星期六）
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fa-regular fa-clock text-indigo-600 mt-0.5"></i>
+                                        <div>
+                                            <span class="font-bold text-slate-900">成立大會：</span>16:00 ～ 17:30
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fa-solid fa-utensils text-amber-600 mt-0.5"></i>
+                                        <div>
+                                            <span class="font-bold text-slate-900">會員聯誼會：</span>18:00 ～ 21:00
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-2">
+                                        <i class="fa-solid fa-location-dot text-rose-500 mt-0.5"></i>
+                                        <div>
+                                            <span class="font-bold text-slate-900">地點：</span>高雄市前鎮區復興三路22號（多功能教室會議廳）
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 text-amber-800 p-2 rounded-lg">
+                                    <i class="fa-solid fa-circle-info mr-1"></i>依人民團體法規定，成立大會須親自或委託出席過半數始得開會，請務必填寫以下回覆。
+                                </div>
+                            </div>
+
+                            <!-- Card Actions (Interactive Buttons) -->
+                            <div class="p-3 bg-slate-100 border-t border-slate-200 grid grid-cols-1 gap-2">
+                                <button onclick="openAttendanceModal()" class="line-green line-green-hover text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 shadow-sm transition active:scale-95">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>親自出席（成立大會 / 聯誼會）</span>
+                                </button>
+                                <button onclick="openProxyModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center space-x-2 shadow-sm transition active:scale-95">
+                                    <i class="fa-solid fa-pen-nib text-amber-400"></i>
+                                    <span>不克出席 (線上簽署法定委託書)</span>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulated user response placeholder container -->
+                <div id="user-response-chat-container"></div>
+
+            </div>
+
+            <!-- LINE Footer Bar -->
+            <div class="bg-white px-3 py-2 border-t flex items-center space-x-2 text-slate-500 flex-none">
+                <i class="fa-solid fa-circle-plus text-xl text-slate-400"></i>
+                <i class="fa-solid fa-camera text-xl text-slate-400"></i>
+                <i class="fa-solid fa-image text-xl text-slate-400"></i>
+                <div class="flex-1 bg-slate-100 rounded-full px-3 py-1.5 text-xs text-slate-400 flex items-center justify-between">
+                    <span>點擊上方按鈕回覆訊息...</span>
+                    <i class="fa-regular fa-face-smile text-base"></i>
+                </div>
+                <i class="fa-solid fa-microphone text-xl text-slate-400"></i>
+            </div>
+
+        </div>
+
+        <!-- ================= VIEW 2: ADMIN DASHBOARD ================= -->
+        <div id="view-admin" class="w-full max-w-6xl h-full overflow-y-auto p-4 md:p-6 bg-slate-50 hidden">
+            
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        成立大會籌備秘書處 - 會員出席與委託實時統計
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">即時統計全體 30 位發起會員出席與線上簽署電子委託書現況</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportCSV()" class="bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-file-csv text-emerald-600"></i>
+                        <span>匯出清冊 CSV</span>
+                    </button>
+                    <button onclick="addMockData()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>模擬隨機會員報名</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stat Summary Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-medium text-slate-500 mb-1">應出席總會員數</div>
+                    <div class="text-2xl font-bold text-slate-900" id="stat-total">30 人</div>
+                    <div class="text-[11px] text-slate-400 mt-1">內政部核准籌備人冊</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm bg-emerald-50/30">
+                    <div class="text-xs font-medium text-emerald-700 mb-1">親自出席大會</div>
+                    <div class="text-2xl font-bold text-emerald-600" id="stat-attend">1 人</div>
+                    <div class="text-[11px] text-emerald-600/80 mt-1" id="stat-dinner">含聯誼會：1 人</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-sm bg-amber-50/30">
+                    <div class="text-xs font-medium text-amber-700 mb-1">合法電子委託</div>
+                    <div class="text-2xl font-bold text-amber-600" id="stat-proxy">0 人</div>
+                    <div class="text-[11px] text-amber-600/80 mt-1">已簽署並生成 PDF</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm bg-indigo-50/30">
+                    <div class="text-xs font-medium text-indigo-700 mb-1">法定開會門檻狀態</div>
+                    <div class="text-xl font-bold text-indigo-600" id="stat-quorum">已達開會標準</div>
+                    <div class="text-[11px] text-indigo-600/80 mt-1" id="stat-quorum-detail">有效人數：1 / 18 人 (過半)</div>
+                </div>
+            </div>
+
+            <!-- Member Attendance Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+                <div class="px-5 py-4 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-800 text-sm">會員回覆明細紀錄 (即時連動)</h3>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full" id="table-count-tag">已回覆 1 人</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-50 text-slate-700 uppercase font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">會員姓名</th>
+                                <th class="px-4 py-3">聯絡電話</th>
+                                <th class="px-4 py-3">成立大會 (16:00)</th>
+                                <th class="px-4 py-3">會員聯誼 (18:00)</th>
+                                <th class="px-4 py-3">受託人/出席狀況</th>
+                                <th class="px-4 py-3">手寫委託書電子檔</th>
+                                <th class="px-4 py-3">回覆時間</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic Content Inserted Here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ================= MODAL 1: ATTENDANCE FORM (親自出席) ================= -->
+    <div id="modal-attendance" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <div class="bg-emerald-600 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-brands fa-line text-2xl"></i>
+                    <span class="font-bold text-sm">AEEA 成立大會 - 親自出席登記</span>
+                </div>
+                <button onclick="closeAttendanceModal()" class="text-emerald-100 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="form-attendance" onsubmit="submitAttendance(event)" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">會員姓名 <span class="text-rose-500">*</span></label>
+                    <input type="text" id="att-name" required placeholder="請輸入您的真實姓名" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">聯絡電話 <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="att-phone" required placeholder="09xx-xxx-xxx" class="w-full p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+
+                <div class="border-t border-slate-100 pt-3 space-y-3">
+                    <span class="block font-bold text-slate-700">活動出席項目選擇：</span>
+                    
+                    <label class="flex items-center space-x-3 p-3 bg-slate-50 border rounded-xl cursor-pointer hover:bg-emerald-50/50">
+                        <input type="checkbox" id="att-meeting" checked disabled class="w-4 h-4 text-emerald-600 rounded">
+                        <div>
+                            <div class="font-bold text-slate-800">16:00 ～ 17:30 成立大會暨理監事選舉</div>
+                            <div class="text-[11px] text-slate-500">高雄市前鎮區復興三路22號（多功能教室會議廳）</div>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center space-x-3 p-3 bg-slate-50 border rounded-xl cursor-pointer hover:bg-emerald-50/50">
+                        <input type="checkbox" id="att-dinner" checked class="w-4 h-4 text-emerald-600 rounded">
+                        <div>
+                            <div class="font-bold text-slate-800">18:00 ～ 21:00 會員聯誼交流會</div>
+                            <div class="text-[11px] text-slate-500">會後餐敘與 AI 創業人脈交流</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeAttendanceModal()" class="w-1/3 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold">取消</button>
+                    <button type="submit" class="w-2/3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md">確認送出出席</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: PROXY SIGNATURE FORM (線上委託書) ================= -->
+    <div id="modal-proxy" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 overflow-y-auto hidden">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in duration-200 max-h-[95vh] flex flex-col">
+            
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center flex-none">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-file-signature text-amber-400 text-lg"></i>
+                    <span class="font-bold text-xs md:text-sm">內政部人民團體成立大會法定委託書</span>
+                </div>
+                <button onclick="closeProxyModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 text-xs flex-1">
+                
+                <!-- Notice Badge -->
+                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-[11px] leading-relaxed">
+                    <p class="font-bold mb-0.5"><i class="fa-solid fa-gavel mr-1"></i>人民團體法相關法規提醒：</p>
+                    每一會員（代表）以受託代理一人為限。線上簽署之電子委託書具有法律效力，大會秘書處將存檔並印出送內政部備查。
+                </div>
+
+                <form id="form-proxy" onsubmit="submitProxy(event)" class="space-y-3">
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">委託人（會員）姓名 <span class="text-rose-500">*</span></label>
+                            <input type="text" id="proxy-grantor" required placeholder="您的姓名" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">聯絡電話 <span class="text-rose-500">*</span></label>
+                            <input type="tel" id="proxy-phone" required placeholder="09xx-xxx-xxx" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">受託人姓名（代您出席者） <span class="text-rose-500">*</span></label>
+                        <div class="flex gap-2">
+                            <input type="text" id="proxy-delegate" required placeholder="受託會員姓名" class="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-800 focus:outline-none">
+                            <button type="button" onclick="autoAssignDelegate()" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 rounded-lg font-medium text-[11px] whitespace-nowrap">
+                                委託大會指定
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Legal Text Preview -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] text-slate-600 space-y-1">
+                        <p class="font-bold text-slate-800">【委託聲明】</p>
+                        <p>本人因故不克出席「AI賦能創業協會」中華民國 115 年 09 月 26 日第 1 屆第 1 次會員（成立）大會，茲委託上述受託人代表本人出席，並代為行使會員大會中之一切表決權與選舉權。</p>
+                    </div>
+
+                    <!-- Signature Pad Canvas -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="font-bold text-slate-700">委託人親筆電子簽名 <span class="text-rose-500">*</span></label>
+                            <button type="button" onclick="clearSignature()" class="text-rose-600 hover:text-rose-800 text-[11px] font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> 清除重簽
+                            </button>
+                        </div>
+                        <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative overflow-hidden">
+                            <canvas id="signature-pad" class="w-full h-32 cursor-crosshair"></canvas>
+                            <span id="sig-placeholder" class="absolute inset-0 flex items-center justify-center text-slate-400 pointer-events-none text-xs">
+                                請在此處用手指或滑鼠親筆簽名
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex gap-2">
+                        <button type="button" onclick="closeProxyModal()" class="w-1/3 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold">取消</button>
+                        <button type="submit" class="w-2/3 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl font-bold shadow-md flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-check text-amber-400"></i>
+                            <span>完成簽署並送出</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: SIGNED PROXY PDF PREVIEW ================= -->
+    <div id="modal-pdf" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in duration-200">
+            <div class="bg-slate-800 text-white p-4 flex justify-between items-center">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-rose-400 text-lg"></i>
+                    電子委託書核備格式預覽 (內政部標準格式)
+                </span>
+                <button onclick="closePdfModal()" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-6 bg-slate-100 overflow-y-auto max-h-[75vh]">
+                <!-- Official Document Card Simulation -->
+                <div class="bg-white p-6 rounded-lg shadow border border-slate-300 font-serif text-slate-900 text-xs space-y-4 max-w-lg mx-auto">
+                    <div class="text-center space-y-1 border-b pb-3">
+                        <h2 class="text-base font-bold tracking-wide">AI賦能創業協會</h2>
+                        <h3 class="text-sm font-bold">成立大會（第1屆第1次會員大會）會員親自 / 委託出席書</h3>
+                    </div>
+
+                    <div class="space-y-3 leading-relaxed">
+                        <p class="indent-6">
+                            本人 <span id="pdf-grantor" class="font-bold underline text-slate-900 px-1">---</span> 為「AI賦能創業協會」之籌備期會員，因故不克出席中華民國 115 年 09 月 26 日舉行之成立大會（第1屆第1次會員大會），特委託會員 <span id="pdf-delegate" class="font-bold underline text-slate-900 px-1">---</span> 代表出席，行使大會應有之權利。
+                        </p>
+                    </div>
+
+                    <div class="border-t border-slate-200 pt-3 space-y-2">
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div><span class="font-bold">委託人：</span><span id="pdf-grantor-2">---</span></div>
+                            <div><span class="font-bold">受託人：</span><span id="pdf-delegate-2">---</span></div>
+                            <div><span class="font-bold">聯絡電話：</span><span id="pdf-phone">---</span></div>
+                            <div><span class="font-bold">簽署日期：</span>115年09月18日</div>
+                        </div>
+
+                        <div class="mt-4 border p-2 bg-slate-50 rounded">
+                            <span class="block text-[10px] text-slate-500 font-sans mb-1">數位簽署軌跡與親筆筆跡：</span>
+                            <div class="h-20 flex items-center justify-center bg-white border border-slate-200 rounded">
+                                <img id="pdf-signature-img" src="" alt="簽名檔" class="max-h-full object-contain">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-[9px] text-slate-400 font-sans text-center pt-2">
+                        ※ 本文件經 LINE 驗證之數位手寫簽章產生，雜湊值紀錄於後台資料庫，具備完整法律備查效力。
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-3 bg-white border-t flex justify-end gap-2">
+                <button onclick="closePdfModal()" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global App State
+        let currentView = 'user';
+        let memberResponses = [
+            {
+                id: 1,
+                name: '陳星光',
+                phone: '0903-331-491',
+                type: 'attend',
+                meeting: true,
+                dinner: true,
+                delegate: '-',
+                signature: null,
+                time: '115/09/18 10:05'
+            }
+        ];
+
+        // Canvas Signature Pad State
+        let canvas, ctx;
+        let isDrawing = false;
+        let hasSigned = false;
+
+        window.onload = function() {
+            initCanvas();
+            updateAdminDashboard();
+        };
+
+        function switchView(view) {
+            currentView = view;
+            const userView = document.getElementById('view-user');
+            const adminView = document.getElementById('view-admin');
+            const btnUser = document.getElementById('btn-view-user');
+            const btnAdmin = document.getElementById('btn-view-admin');
+
+            if (view === 'user') {
+                userView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                btnUser.className = "px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 bg-emerald-500 text-white shadow";
+                btnAdmin.className = "px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 text-slate-300 hover:text-white";
+            } else {
+                userView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                btnUser.className = "px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 text-slate-300 hover:text-white";
+                btnAdmin.className = "px-3 py-1.5 rounded-lg text-xs md:text-sm font-medium transition flex items-center space-x-2 bg-emerald-500 text-white shadow";
+                updateAdminDashboard();
+            }
+        }
+
+        function openAttendanceModal() {
+            document.getElementById('modal-attendance').classList.remove('hidden');
+        }
+
+        function closeAttendanceModal() {
+            document.getElementById('modal-attendance').classList.add('hidden');
+        }
+
+        function submitAttendance(e) {
+            e.preventDefault();
+            const name = document.getElementById('att-name').value.trim();
+            const phone = document.getElementById('att-phone').value.trim();
+            const meeting = document.getElementById('att-meeting').checked;
+            const dinner = document.getElementById('att-dinner').checked;
+
+            if (!name || !phone) return;
+
+            const newRecord = {
+                id: Date.now(),
+                name: name,
+                phone: phone,
+                type: 'attend',
+                meeting: meeting,
+                dinner: dinner,
+                delegate: '-',
+                signature: null,
+                time: new Date().toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}) + ' ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})
+            };
+
+            memberResponses.push(newRecord);
+            closeAttendanceModal();
+            
+            // Add user message to LINE Chat Simulation
+            appendUserChatBubble(name, `✅ 已登記親自出席大會！\n• 成立大會：出席\n• 會員聯誼會：${dinner ? '出席' : '不不參加'}`);
+            
+            // Reset Form
+            document.getElementById('form-attendance').reset();
+            updateAdminDashboard();
+        }
+
+        function initCanvas() {
+            canvas = document.getElementById('signature-pad');
+            if (!canvas) return;
+            
+            ctx = canvas.getContext('2d');
+            
+            // Adjust internal canvas resolution
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 400;
+            canvas.height = rect.height || 150;
+
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+
+            // Touch & Mouse Listeners
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseleave', stopDrawing);
+
+            canvas.addEventListener('touchstart', handleTouchStart, {passive: false});
+            canvas.addEventListener('touchmove', handleTouchMove, {passive: false});
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            hasSigned = true;
+            document.getElementById('sig-placeholder').style.display = 'none';
+            ctx.beginPath();
+            const pos = getPos(e);
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            startDrawing(e.touches[0]);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            draw(e.touches[0]);
+        }
+
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top
+            };
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSigned = false;
+            document.getElementById('sig-placeholder').style.display = 'flex';
+        }
+
+        function openProxyModal() {
+            document.getElementById('modal-proxy').classList.remove('hidden');
+            setTimeout(() => {
+                initCanvas();
+                clearSignature();
+            }, 100);
+        }
+
+        function closeProxyModal() {
+            document.getElementById('modal-proxy').classList.add('hidden');
+        }
+
+        function autoAssignDelegate() {
+            document.getElementById('proxy-delegate').value = "大會主席陳星光 (或大會指定代表)";
+        }
+
+        function submitProxy(e) {
+            e.preventDefault();
+            const grantor = document.getElementById('proxy-grantor').value.trim();
+            const phone = document.getElementById('proxy-phone').value.trim();
+            const delegate = document.getElementById('proxy-delegate').value.trim();
+
+            if (!grantor || !phone || !delegate) {
+                alertModal("請完整填寫所有欄位！");
+                return;
+            }
+
+            if (!hasSigned) {
+                alertModal("請在簽名板上完成親筆手寫簽名！");
+                return;
+            }
+
+            const sigDataUrl = canvas.toDataURL('image/png');
+
+            const newRecord = {
+                id: Date.now(),
+                name: grantor,
+                phone: phone,
+                type: 'proxy',
+                meeting: false,
+                dinner: false,
+                delegate: delegate,
+                signature: sigDataUrl,
+                time: new Date().toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}) + ' ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})
+            };
+
+            memberResponses.push(newRecord);
+            closeProxyModal();
+
+            // Append response in LINE chat
+            appendUserChatBubble(grantor, `📝 已完成電子委託書線上簽署！\n• 委託人：${grantor}\n• 受託人：${delegate}\n（電子檔已自動傳送至秘書處）`);
+
+            document.getElementById('form-proxy').reset();
+            clearSignature();
+            updateAdminDashboard();
+        }
+
+        function appendUserChatBubble(name, text) {
+            const chatContainer = document.getElementById('chat-messages');
+            
+            const messageWrapper = document.createElement('div');
+            messageWrapper.className = "flex items-end justify-end space-x-2 my-2 animate-in fade-in slide-in-from-bottom-2";
+            
+            messageWrapper.innerHTML = `
+                <div class="text-[10px] text-slate-500 self-end">
+                    ${new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})}
+                </div>
+                <div class="max-w-[80%] bg-[#85e249] text-slate-900 text-xs p-3 rounded-2xl rounded-tr-none shadow-sm line-bubble-right whitespace-pre-line font-medium">
+                    ${text}
+                </div>
+            `;
+            
+            chatContainer.appendChild(messageWrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function updateAdminDashboard() {
+            const totalMembers = 30;
+            const attendList = memberResponses.filter(r => r.type === 'attend');
+            const proxyList = memberResponses.filter(r => r.type === 'proxy');
+            const dinnerCount = memberResponses.filter(r => r.dinner).length;
+
+            document.getElementById('stat-total').innerText = totalMembers + ' 人';
+            document.getElementById('stat-attend').innerText = attendList.length + ' 人';
+            document.getElementById('stat-proxy').innerText = proxyList.length + ' 人';
+            document.getElementById('stat-dinner').innerText = `含聯誼會：${dinnerCount} 人`;
+            
+            const totalValid = attendList.length + proxyList.length;
+            const quorumThreshold = Math.floor(totalMembers / 2) + 1; // 16 members for quorum
+
+            document.getElementById('stat-quorum-detail').innerText = `有效代表人數：${totalValid} / ${quorumThreshold} 人 (過半標準)`;
+            
+            if (totalValid >= quorumThreshold) {
+                document.getElementById('stat-quorum').innerText = '✅ 已達法定開會標準';
+                document.getElementById('stat-quorum').className = 'text-xl font-bold text-emerald-600';
+            } else {
+                document.getElementById('stat-quorum').innerText = `尚差 ${quorumThreshold - totalValid} 人過半`;
+                document.getElementById('stat-quorum').className = 'text-xl font-bold text-amber-600';
+            }
+
+            document.getElementById('badge-count').innerText = memberResponses.length;
+            document.getElementById('table-count-tag').innerText = `已回覆 ${memberResponses.length} 人`;
+
+            // Render Table
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+
+            memberResponses.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 transition";
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-bold text-slate-800">${r.name}</td>
+                    <td class="px-4 py-3">${r.phone}</td>
+                    <td class="px-4 py-3">
+                        ${r.type === 'attend' 
+                            ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold">親自出席</span>' 
+                            : '<span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">委託出席</span>'}
+                    </td>
+                    <td class="px-4 py-3">
+                        ${r.dinner 
+                            ? '<span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>參加 (18:00)</span>' 
+                            : '<span class="text-slate-400">不參加</span>'}
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-700">${r.delegate}</td>
+                    <td class="px-4 py-3">
+                        ${r.signature 
+                            ? `<button onclick="showPdfPreview(${r.id})" class="text-indigo-600 hover:text-indigo-800 font-bold underline flex items-center gap-1">
+                                <i class="fa-solid fa-file-pdf"></i> 查看/下載 PDF
+                               </button>` 
+                            : '<span class="text-slate-400">-</span>'}
+                    </td>
+                    <td class="px-4 py-3 text-slate-400 text-[11px]">${r.time}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function showPdfPreview(id) {
+            const item = memberResponses.find(r => r.id === id);
+            if (!item || !item.signature) return;
+
+            document.getElementById('pdf-grantor').innerText = item.name;
+            document.getElementById('pdf-grantor-2').innerText = item.name;
+            document.getElementById('pdf-delegate').innerText = item.delegate;
+            document.getElementById('pdf-delegate-2').innerText = item.delegate;
+            document.getElementById('pdf-phone').innerText = item.phone;
+            document.getElementById('pdf-signature-img').src = item.signature;
+
+            document.getElementById('modal-pdf').classList.remove('hidden');
+        }
+
+        function closePdfModal() {
+            document.getElementById('modal-pdf').classList.add('hidden');
+        }
+
+        function addMockData() {
+            const mockNames = ['王大明', '李小美', '張志豪', '林佩君', '黃國華', '許雅婷'];
+            const randomName = mockNames[Math.floor(Math.random() * mockNames.length)] + (memberResponses.length + 1);
+            const isAttend = Math.random() > 0.3;
+
+            if (isAttend) {
+                memberResponses.push({
+                    id: Date.now(),
+                    name: randomName,
+                    phone: '0912-345-67' + Math.floor(Math.random()*10),
+                    type: 'attend',
+                    meeting: true,
+                    dinner: Math.random() > 0.2,
+                    delegate: '-',
+                    signature: null,
+                    time: new Date().toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}) + ' ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})
+                });
+            } else {
+                // Generate simple placeholder signature
+                const canvasDummy = document.createElement('canvas');
+                canvasDummy.width = 300;
+                canvasDummy.height = 100;
+                const dCtx = canvasDummy.getContext('2d');
+                dCtx.font = "30px 'Noto Sans TC'";
+                dCtx.fillStyle = "#0f172a";
+                dCtx.fillText(randomName, 50, 60);
+
+                memberResponses.push({
+                    id: Date.now(),
+                    name: randomName,
+                    phone: '0988-765-43' + Math.floor(Math.random()*10),
+                    type: 'proxy',
+                    meeting: false,
+                    dinner: false,
+                    delegate: '籌備會主任委員陳星光',
+                    signature: canvasDummy.toDataURL(),
+                    time: new Date().toLocaleDateString('zh-TW', {year:'numeric', month:'2-digit', day:'2-digit'}) + ' ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})
+                });
+            }
+
+            updateAdminDashboard();
+        }
+
+        function exportCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            csvContent += "會員姓名,聯絡電話,出席類型,16:00成立大會,18:00會員聯誼,受託人姓名,回覆時間\n";
+
+            memberResponses.forEach(r => {
+                csvContent += `"${r.name}","${r.phone}","${r.type === 'attend' ? '親自出席' : '委託出席'}","${r.meeting ? '是' : '否'}","${r.dinner ? '是' : '否'}","${r.delegate}","${r.time}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `AEEA_成立大會出席與委託統計_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function alertModal(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl z-50 animate-bounce";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+    </script>
+</body>
+</html>
